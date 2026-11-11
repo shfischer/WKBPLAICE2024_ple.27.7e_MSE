@@ -640,7 +640,7 @@ p_grids <- stats_int_comp %>%
   ggplot() +
   geom_raster(aes(x = Btrigger, y = Ftrgt, fill = catch_col),
               alpha = 0.8, interpolate = FALSE) +
-  scale_fill_gradientn(paste0("Catch/MSY"),
+  scale_fill_gradientn(paste0("Relative catch/MSY"),
                        colours = hcl.colors(10),
                        values = c(0, 0.25, 0.5, 0.7, 0.8, 0.85, 0.9, 0.95, 0.975,
                                   1), 
@@ -675,20 +675,24 @@ p_grid_full <- stats_int_comp %>%
   ggplot() +
   geom_raster(aes(x = Btrigger, y = Ftrgt, fill = catch_col),
               alpha = 0.8, interpolate = FALSE) +
-  scale_fill_gradientn(paste0("Catch/MSY"),
+  scale_fill_gradientn(paste0("Catch \n(relative)"),
                        colours = hcl.colors(10),
                        values = c(0, 0.25, 0.5, 0.7, 0.8, 0.85, 0.9, 0.95, 0.975,
                                   1), 
                        breaks = c(0.0, 0.25, 0.5, 0.75, 1),
                        limits = c(0, 1.012), na.value = "salmon") +
   geom_point(data = stats_opt %>% rename(type2 = type),
-             aes(x = Btrigger, y = Ftrgt, colour = type2), 
-             shape = 3, stroke = 0.7, size = 5) +
-  scale_colour_manual("Tuned", values = c("Full MSE" = "black",
+             aes(x = Btrigger, y = Ftrgt, colour = type2, shape = type2), 
+             stroke = 0.7, size = 5) +
+  scale_colour_manual("Optimum", values = c("Full MSE" = "black",
                                           "Shortcut MSE" = "blue")) +
+  scale_shape_manual("Optimum", values = c("Full MSE" = 3,
+                                         "Shortcut MSE" = 4)) +
+  ### manually specify point colour in legend
+  guides(color = guide_legend(override.aes = list(colour = "black"))) +
   facet_grid("F[target]" ~ "'Full MSE'", switch = "y", 
              labeller = "label_parsed") +
-  labs(x = expression(B[trigger])) +
+  labs(x = expression(B[trigger]~"(tonnes)")) +
   coord_cartesian(#expand = TRUE, 
     xlim = c(0, NA), ylim = c(0, NA), expand = FALSE) +
   theme_bw(base_size = 8) +
@@ -706,7 +710,7 @@ p_grid_shortcut <- stats_int_comp %>%
   ggplot() +
   geom_raster(aes(x = Btrigger, y = Ftrgt, fill = catch_col),
               alpha = 0.8, interpolate = FALSE) +
-  scale_fill_gradientn(paste0("Catch/MSY"),
+  scale_fill_gradientn(paste0("Catch \n(relative)"),
                        colours = hcl.colors(10),
                        values = c(0, 0.25, 0.5, 0.7, 0.8, 0.85, 0.9, 0.95, 0.975,
                                   1), 
@@ -714,13 +718,18 @@ p_grid_shortcut <- stats_int_comp %>%
                        limits = c(0, 1.012),
                        na.value = "salmon") +
   geom_point(data = stats_opt %>% rename(type2 = type),
-             aes(x = Btrigger, y = Ftrgt, colour = type2), 
-             shape = 3, stroke = 0.7, size = 5) +
-  scale_colour_manual("Tuned", values = c("Full MSE" = "black",
-                                          "Shortcut MSE" = "blue")) +
+             aes(x = Btrigger, y = Ftrgt, colour = type2, shape = type2), 
+             stroke = 0.7, size = 5) +
+  ### manually reverse colouring
+  scale_colour_manual("Optimum", values = c("Full MSE" = "blue",
+                                          "Shortcut MSE" = "black")) +
+  scale_shape_manual("Optimum", values = c("Full MSE" = 3,
+                                          "Shortcut MSE" = 4)) +
+  ### manually specify point colour in legend
+  guides(color = guide_legend(override.aes = list(colour = "black"))) +
   facet_grid("F[target]" ~ "'Shortcut MSE'", switch = "y", 
              labeller = "label_parsed") +
-  labs(x = expression(B[trigger]), y = expression(F[target])) +
+  labs(x = expression(B[trigger]~"(tonnes)"), y = expression(F[target])) +
   coord_cartesian(#expand = TRUE, 
     xlim = c(0, NA), ylim = c(0, NA), expand = FALSE) +
   theme_bw(base_size = 8) +
@@ -823,7 +832,7 @@ df_plot <- stats_comp %>%
          ) %>%
   pivot_longer(catch:risk) %>%
   mutate(name = factor(name, levels = c("catch", "risk"),
-                       labels = c("Catch/MSY", "B[lim]~risk")))
+                       labels = c("Catch~(relative)", "B[lim]~risk")))
 
 df_plot_max <- df_plot %>%
   group_by(MSE, optimum, OM, OM_group, OM_label, name) %>%
@@ -837,17 +846,20 @@ df_plot_ref <- df_plot %>%
 
 p_stats_full <- df_plot %>%
   filter(optimum == "Full MSE") %>%
-  ggplot(aes(x = OM_label, y = value, colour = MSE, fill = MSE)) +
-  geom_point(position = position_dodge(width = 0.5)) +
+  ggplot(aes(x = OM_label, y = value, colour = MSE, fill = MSE, shape = MSE)) +
+  geom_point(position = position_dodge(width = 0.5), stroke = 1) +
   geom_blank(data = df_plot %>% filter(optimum == "Shortcut MSE")) +
   geom_hline(data = df_plot_ref,
              aes(yintercept = value), 
-             colour = "red", linetype = "2222", alpha = 0.5, 
+             colour = "red", linetype = "1111", alpha = 1, 
              show.legend = FALSE) +
   scale_colour_manual("MSE type", values = c("Full MSE" = "black",
                                           "Shortcut MSE" = "blue")) +
   scale_fill_manual("MSE type", values = c("Full MSE" = "black",
                                              "Shortcut MSE" = "blue")) +
+  scale_shape_manual("MSE type", values = c("Full MSE" = 3,
+                                            "Shortcut MSE" = 3)) + 
+  #scale_shape("MSE type") +
   facet_grid(name ~ OM_group, scales = "free", switch = "y",
              labeller = "label_parsed", space = "free_x") +
   ylim(c(0, NA)) +
@@ -864,22 +876,26 @@ p_stats_full <- df_plot %>%
 
 p_stats_shortcut <- df_plot %>%
   filter(optimum == "Shortcut MSE") %>%
-  ggplot(aes(x = OM_label, y = value, colour = MSE, fill = MSE)) +
-  geom_point(position = position_dodge(width = 0.5)) +
+  ggplot(aes(x = OM_label, y = value, colour = MSE, fill = MSE, shape = MSE)) +
+  geom_point(position = position_dodge(width = 0.5), stroke = 1) +
   geom_blank(data = df_plot %>% filter(optimum == "Full MSE")) +
   geom_hline(data = df_plot_ref,
              aes(yintercept = value), 
-             colour = "red", linetype = "2222", alpha = 0.5, 
+             colour = "red", linetype = "1111", alpha = 1, 
              show.legend = FALSE) +
-  scale_colour_manual("MSE type", values = c("Full MSE" = "black",
-                                             "Shortcut MSE" = "blue")) +
-  scale_fill_manual("MSE type", values = c("Full MSE" = "black",
-                                           "Shortcut MSE" = "blue")) +
+  scale_colour_manual("MSE type", values = c("Full MSE" = "blue",
+                                             "Shortcut MSE" = "black")) +
+  scale_fill_manual("MSE type", values = c("Full MSE" = "blue",
+                                           "Shortcut MSE" = "black")) +
+  scale_shape_manual("MSE type", values = c("Full MSE" = 4,
+                                            "Shortcut MSE" = 4)) + 
+  #scale_shape("MSE type") +
   facet_grid(name ~ OM_group, scales = "free", switch = "y",
              labeller = "label_parsed", space = "free_x") +
   ylim(c(0, NA)) +
   theme_bw(base_size = 8) +
-  theme(legend.key.height = unit(0.6, "lines"),
+  theme(legend.position = "none",
+        legend.key.height = unit(0.6, "lines"),
         strip.placement = "outside",
         strip.background.y = element_blank(),
         strip.text = element_text(size = 8),
@@ -896,13 +912,13 @@ p_stats_full + p_stats_shortcut
 p_full <- p_grid_full + theme(legend.position = "none") + 
   p_grid_shortcut +
   p_stats_full + theme(legend.position = "none") +
-  p_stats_shortcut +
-  plot_layout(axes = "keep", heights = c(1, 0.8))
+  p_stats_shortcut + #ggtitle("Full MSE tuning") + 
+  plot_layout(axes = "keep", heights = c(1, 0.95))
 p_full
-ggsave(filename = "output/shortcut/plots/ple_comparison.png", plot = p_full,
+ggsave(filename = "output/shortcut/plots/Figure_ple_comparison.png", plot = p_full,
        width = 18, height = 12, units = "cm", dpi = 600, type = "cairo",
        bg = "white")
-ggsave(filename = "output/shortcut/plots/ple_comparison.pdf", plot = p_full,
+ggsave(filename = "output/shortcut/plots/Figure_ple_comparison.pdf", plot = p_full,
        width = 18, height = 12, units = "cm",
        bg = "white")
 
