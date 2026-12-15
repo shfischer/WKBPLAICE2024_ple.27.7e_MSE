@@ -326,18 +326,11 @@ p2 <- df_plot %>%
         legend.key.height = unit(0.6, "lines"))
 p1 + p2 + plot_layout(guides = "collect", ncol = 2)
 
-ggsave(filename = "output/plots/shortcut/SAM_shortcut_stats_comparison.png", 
+ggsave(filename = "output/shortcut/plots/SAM_shortcut_stats_comparison.png", 
        width = 16, height = 6, units = "cm", dpi = 600)
-ggsave(filename = "output/plots/shortcut/SAM_shortcut_stats_comparison.pdf", 
+ggsave(filename = "output/shortcut/plots/SAM_shortcut_stats_comparison.pdf", 
        width = 16, height = 6, units = "cm")
 
-### vertical plot
-p1 + theme(axis.text.x = element_blank(),
-           axis.title.x = element_blank(),
-           axis.ticks.x = element_blank()) +
-  p2 + plot_layout(guides = "collect", ncol = 1)
-ggsave(filename = "output/plots/shortcut/SAM_shortcut_stats_comparison_long.png", 
-       width = 10, height = 12, units = "cm", dpi = 600)
 
 ### compare OMs with high risk at F=0.5
 stats_shortcut %>%
