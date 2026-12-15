@@ -746,81 +746,6 @@ p_grid_shortcut <- stats_int_comp %>%
 
 p_grid_full + p_grid_shortcut
 
-### same plots but without transparency
-p_grid_full_notransp <- stats_int_comp %>%
-  filter(type == "Full MSE") %>%
-  mutate(catch = Catch_rel,
-         catch_col = ifelse(risk <= 0.05, 
-                            Catch_rel, NA)) %>%
-  ggplot() +
-  geom_raster(aes(x = Btrigger, y = Ftrgt, fill = catch_col),
-              alpha = 1, interpolate = FALSE) +
-  scale_fill_gradientn(paste0("Catch \n(relative)"),
-                       colours = hcl.colors(10),
-                       values = c(0, 0.25, 0.5, 0.7, 0.8, 0.85, 0.9, 0.95, 0.975,
-                                  1), 
-                       breaks = c(0.0, 0.25, 0.5, 0.75, 1),
-                       limits = c(0, 1.012), na.value = "salmon") +
-  geom_point(data = stats_opt %>% rename(type2 = type),
-             aes(x = Btrigger, y = Ftrgt, colour = type2, shape = type2), 
-             stroke = 0.7, size = 5) +
-  scale_colour_manual("Optimum", values = c("Full MSE" = "black",
-                                            "Shortcut MSE" = "blue")) +
-  scale_shape_manual("Optimum", values = c("Full MSE" = 3,
-                                           "Shortcut MSE" = 4)) +
-  ### manually specify point colour in legend
-  guides(color = guide_legend(override.aes = list(colour = "black"))) +
-  facet_grid("F[target]" ~ "'Full MSE'", switch = "y", 
-             labeller = "label_parsed") +
-  labs(x = expression(B[trigger]~"(tonnes)")) +
-  coord_cartesian(#expand = TRUE, 
-    xlim = c(0, NA), ylim = c(0, NA), expand = FALSE) +
-  theme_bw(base_size = 8) +
-  theme(legend.key.height = unit(0.7, "lines"),
-        strip.background.y = element_blank(),
-        strip.text = element_text(size = 8),
-        strip.placement = "outside",
-        axis.title.y = element_blank())
-
-p_grid_shortcut_notransp <- stats_int_comp %>%
-  filter(type == "Shortcut MSE") %>%
-  mutate(catch = Catch_rel,
-         catch_col = ifelse(risk <= 0.05, 
-                            Catch_rel, NA)) %>%
-  ggplot() +
-  geom_raster(aes(x = Btrigger, y = Ftrgt, fill = catch_col),
-              alpha = 1, interpolate = FALSE) +
-  scale_fill_gradientn(paste0("Catch \n(relative)"),
-                       colours = hcl.colors(10),
-                       values = c(0, 0.25, 0.5, 0.7, 0.8, 0.85, 0.9, 0.95, 0.975,
-                                  1), 
-                       breaks = c(0.0, 0.25, 0.5, 0.75, 1),
-                       limits = c(0, 1.012),
-                       na.value = "salmon") +
-  geom_point(data = stats_opt %>% rename(type2 = type),
-             aes(x = Btrigger, y = Ftrgt, colour = type2, shape = type2), 
-             stroke = 0.7, size = 5) +
-  ### manually reverse colouring
-  scale_colour_manual("Optimum", values = c("Full MSE" = "blue",
-                                            "Shortcut MSE" = "black")) +
-  scale_shape_manual("Optimum", values = c("Full MSE" = 3,
-                                           "Shortcut MSE" = 4)) +
-  ### manually specify point colour in legend
-  guides(color = guide_legend(override.aes = list(colour = "black"))) +
-  facet_grid("F[target]" ~ "'Shortcut MSE'", switch = "y", 
-             labeller = "label_parsed") +
-  labs(x = expression(B[trigger]~"(tonnes)"), y = expression(F[target])) +
-  coord_cartesian(#expand = TRUE, 
-    xlim = c(0, NA), ylim = c(0, NA), expand = FALSE) +
-  theme_bw(base_size = 8) +
-  theme(legend.key.height = unit(0.7, "lines"),
-        axis.title.y = element_blank(),
-        axis.text.y = element_blank(),
-        axis.ticks.y = element_blank(),
-        strip.text = element_text(size = 8),
-        strip.background.y = element_blank(),
-        strip.placement = "outside",
-        strip.text.y = element_blank())
 
 ### ------------------------------------------------------------------------ ###
 ### stats of optimised solutions by OM ####
@@ -1004,12 +929,10 @@ ggsave(filename = "output/shortcut/plots/Figure_ple_comparison.png",
 ggsave(filename = "output/shortcut/plots/Figure_ple_comparison.pdf", 
        plot = p_full, width = 18, height = 12, units = "cm", bg = "white")
 
-### version without transparency
-p_full <- p_grid_full_notransp + theme(legend.position = "none") + 
-  p_grid_shortcut_notransp +
-  p_stats_full + theme(legend.position = "none") +
-  p_stats_shortcut + #ggtitle("Full MSE tuning") + 
-  plot_layout(axes = "keep", heights = c(1, 0.95))
+### same plot without transparency
+### note: overwrite original plot objects, even when using different names...
+p_full[[1]]$layers[[1]]$aes_params$alpha <- 1
+p_full[[2]]$layers[[1]]$aes_params$alpha <- 1
 p_full
 ggsave(filename = "output/shortcut/plots/Figure_ple_comparison_notransp.png", 
        plot = p_full, width = 18, height = 12, units = "cm", dpi = 600, 
