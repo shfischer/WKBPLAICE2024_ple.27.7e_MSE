@@ -1,23 +1,24 @@
-MSE for ple.27.7e
+MSE for ple.27.7e - comparison of data-limited and data-rich approaches
 ================
 
 ## Introduction
 
-This branch `paper` of the repository contains the code for the
-publication:
+This branch
+[`paper`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/tree/paper/)
+of the repository contains the data and code for the publication:
 
 > Fischer, S. H. (2026). Empirical management strategies can simplify
 > fisheries management in ICES. ICES Journal of Marine Science 83(7):
-> 14pp. <https://doi.org/10.1093/icesjms/fsag129>
+> fsag129. <https://doi.org/10.1093/icesjms/fsag129>
 
-This repository contains the data and code for a stock-specific MSE for
-the ICES category 3 data-limited stock
+The analysis is based on a stock-specific MSE for the ICES category 3
+data-limited stock
 
 - Plaice (*Pleuronectes platessa*) in Division 7.e (western English
   Channel)
 
-as part of the ICES WKBPLAICE 2024 benchmark. The code used during this
-benchmark is in the branch
+which was originally developed as part of the ICES WKBPLAICE 2024
+benchmark. The code used during this benchmark is in the branch
 [`WKBPLAICE2024`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/tree/WKBPLAICE2024).
 
 The MSE framework and code is based on this publication:
@@ -30,6 +31,18 @@ The MSE framework and code is based on this publication:
 which included ple.27.7e as a case study. The original code for the
 above publication is available from
 [`shfischer/MSE_risk_comparison`](https://github.com/shfischer/MSE_risk_comparison).
+
+The branch
+[`shortcut`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/tree/shortcut/)
+contains a comparison of the ICES category 1 data-rich management
+strategy (stock assessment with short-term forecast) for all full MSE
+with a shortcut MSE (where the stock assessment is replaced with an
+emulator) and is described in the publication:
+
+> Fischer, S. H., de Moor, C. L., Pace, M. C., Kell, L. T., Bergès, B.
+> J. P. and De Oliveira, J. A. A. (2027). Shortcut management strategy
+> evaluation: a shortcut to efficiency or a shortfall in reliability?
+> Fish and Fisheries. <https://doi.org/10.1111/faf.70139>
 
 The operating models (OMs) are created using the SAM
 [`stockassessment`](https://github.com/fishfollower/SAM/) R package and
