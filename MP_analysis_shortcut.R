@@ -572,6 +572,8 @@ stats_int <- full_join(as.data.frame(stats_catch) %>%
   mutate(Ftrgt = as.numeric(Ftrgt),
          Btrigger = as.numeric(Btrigger))
 saveRDS(stats_int, file = "output/shortcut/grid_int_cells.rds")
+write.csv(stats_int, file = "output/shortcut/grid_int_cells.csv", 
+          row.names = FALSE)
 ### plot
 p_int <- stats_int %>%
   mutate(catch = Catch_rel,
@@ -813,6 +815,10 @@ stats_comp <- foreach(MSE = c("full", "shortcut"), .combine = bind_rows) %:%
              risk = risk_i)
 
 }
+saveRDS(stats_comp, file = "output/shortcut/stats_comp.rds")
+write.csv(stats_comp, file = "output/shortcut/stats_comp.csv", row.names = FALSE)
+
+stats_comp <- readRDS("output/shortcut/stats_comp.rds")
 
 df_plot <- stats_comp %>%
   mutate(MSE = factor(MSE, levels = c("full", "shortcut"),
