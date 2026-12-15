@@ -1,5 +1,5 @@
 ---
-title: "ICES WKBPLAICE 2024 -- MSE for ple.27.7e -- shortcut"
+title: "MSE for ple.27.7e -- comparison of full and shortcut MSE"
 output: github_document
 ---
 
@@ -9,17 +9,21 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Introduction
 
-This repository contains the data and code for a stock-specific MSE for the ICES category 3 data-limited stock 
+This branch [`shortcut`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/tree/shortcut/) of the repository contains the data and code for a comparison of a full and shortcut MSE. The results of this analysis are published in:
+
+> Fischer, S. H., de Moor, C. L., Pace, M. C., Kell, L. T., Bergès, B. J. P. and De Oliveira, J. A. A. (2027). Shortcut management strategy evaluation: a shortcut to efficiency or a shortfall in reliability? Fish and Fisheries. https://doi.org/10.1111/faf.70139
+
+The analysis is based on a stock-specific MSE for the ICES category 3 data-limited stock 
 
 * plaice (*Pleuronectes platessa*) in Division 7.e (western English Channel)
 
-as part of the ICES WKBPLAICE 2024 benchmark.
+which was originally developed as part of the ICES WKBPLAICE 2024 benchmark.
+
+The management strategy is the standard ICES category 1 data-rich with the ICES MSY rule, based on conducting an age-structured stock assessment (SAM, or an emulator in the shortcut) and a short-term forecast.
 
 The branch [`paper`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/tree/paper) of this repository contains the code for the publication:
 
 > Fischer, S. H. (2026). Empirical management strategies can simplify fisheries management in ICES. ICES Journal of Marine Science 83(7): 14pp. https://doi.org/10.1093/icesjms/fsag129
-
-This is the [`shortcut`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/tree/shortcut) branch and repeats the MSE for the model-based ICES MSY rule with a shortcut MSE.
 
 The MSE framework and code is based on this publication:
 
@@ -41,17 +45,17 @@ For exact reproducibility, R packages versions are recorded with [renv](https://
 
     -   [`funs_analysis.R`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/blob/shortcut/funs_analysis.R): for analysis of results
 
-    -   [`funs_GA.R`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/blob/shortcut/funs_GA.R): functions used in the optimisation with the genetic algorithm (GA)
+    -   [`funs_GA.R`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/blob/shortcut/funs_GA.R): functions used in the optimisation with the genetic algorithm (GA, not used in the shortcut vs full comparison)
 
     -   [`funs_OM.R`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/blob/shortcut/funs_OM.R): functions for generating the operating models
 
-    -   [`funs_WKNSMSE.R`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/blob/shortcut/funs_WKNSMSE.R): functions required for the ICES MSY rule
+    -   [`funs_WKNSMSE.R`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/blob/shortcut/funs_WKNSMSE.R): functions required for the ICES MSY rule (full) and the shortcut emulator
 
 -   `OM_*`: Scripts for operating models (OMs, including alternative OMs)
 
-    -   [`OM_ple.27.7e.R`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/blob/shortcut/OM_ple.27.7e.R) for plaice
+    -   [`OM_ple.27.7e.R`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/blob/shortcut/OM_ple.27.7e.R) create the OMs for plaice
 
-    -   [`OM_MSY.R`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/blob/shortcut/OM_MSY.R): script for estimating MSY
+    -   [`OM_MSY.R`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/blob/shortcut/OM_MSY.R): script for estimating MSY reference points
     
     -   [`OM_shortcut.R`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/blob/shortcut/OM_shortcut.R): preparation for the shortcut MSE
 
@@ -76,6 +80,11 @@ For exact reproducibility, R packages versions are recorded with [renv](https://
 -   [`input/OM_refpts_Blim.csv`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/blob/shortcut/input/OM_refpts_Blim.csv): alternative calculations for Blim
 
 [`output/`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/tree/shortcut/output): This directory contains some summarised results
+
+-   [`output/paper/`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/tree/shortcut/output): This directory contains some summarised results for the full MSE
+
+-   [`output/paper/`](https://github.com/shfischer/WKBPLAICE2024_ple.27.7e_MSE/tree/shortcut/output): This directory contains some summarised results for the shortcut MSE and comparison to the full MSE, including tables and figures
+
 
 ## R, R packages and version info
 
