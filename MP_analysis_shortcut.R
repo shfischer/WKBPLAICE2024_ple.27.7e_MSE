@@ -940,3 +940,324 @@ ggsave(filename = "output/shortcut/plots/Figure_ple_comparison_notransp.png",
 ggsave(filename = "output/shortcut/plots/Figure_ple_comparison_notransp.pdf", 
        plot = p_full, width = 18, height = 12, units = "cm", bg = "white")
 
+### ------------------------------------------------------------------------ ###
+### grid plots for other stocks - gadoids ####
+### ------------------------------------------------------------------------ ###
+### North Sea gadoids from ICES WKNSMSE
+
+stats_full_cod <- read.csv("output/shortcut/other_stocks/cod_full_stats.csv")
+stats_full_cod <- stats_full_cod %>%
+  filter(OM == "cod4" & HCR == "A" & TACconstr == FALSE & BB == FALSE) %>%
+  filter(!Ftrgt %in% c(0.198, 0.333, 0.342, 0.407, 0.418)) %>%
+  select(Ftrgt, Btrigger, catch_long = catch_median_long, risk3_long) %>%
+  mutate(Ftrgt = round(Ftrgt, 2)) %>%
+  mutate(type = "full", stock = "Cod")
+
+stats_short_cod <- read.csv("output/shortcut/other_stocks/cod_shortcut_stats.csv")
+stats_short_cod <- stats_short_cod %>%
+  filter(OM == "cod4" & HCR == "A" & TACconstr == FALSE & BB == FALSE &
+           is.na(obs_sd)) %>%
+  filter(!Ftrgt %in% c(0.198, 0.333, 0.342, 0.407, 0.418)) %>%
+  select(Ftrgt, Btrigger, catch_long = catch_median_long, risk3_long) %>%
+  mutate(type = "shortcut", stock = "Cod")
+
+stats_combined_cod <- bind_rows(stats_full_cod, stats_short_cod) %>%
+  group_by(stock, type) %>%
+  mutate(catch_rel = ifelse(risk3_long <= 0.05, catch_long, NA)) %>%
+  mutate(catch_rel = catch_rel/max(catch_rel, na.rm = TRUE)) %>%
+  mutate(catch_col = ifelse(risk3_long <= 0.05, catch_rel, NA)) %>%
+  mutate(type = factor(type, levels = c("full", "shortcut"),
+                       labels = c("Full MSE", "Shortcut MSE")))
+### catch optimum
+stats_optima_cod <- stats_combined_cod %>%
+  filter(risk3_long <= 0.05) %>%
+  filter(catch_rel == max(catch_rel)) %>%
+  ungroup() %>%
+  select(stock, Ftrgt, Btrigger, type) %>%
+  mutate(type2 = type)
+stats_optima_cod <- bind_rows(stats_optima_cod,
+                              stats_optima_cod %>%
+                                mutate(type = rev(type))) %>%
+  mutate(optimum = ifelse(type == type2, "Optimum", "Comparison"))
+
+p_cod <- stats_combined_cod %>%
+  ggplot(aes(x = Btrigger/1000, y = Ftrgt)) +
+  geom_tile(aes(fill = catch_col), alpha = 0.8) +
+  scale_fill_gradientn(paste0("Catch\n(relative)"),
+                       colours = hcl.colors(10),
+                       values = c(0, 0.4, 0.6, 0.8, 0.85, 0.9, 0.94, 0.96, 0.98,
+                                  1), 
+                       breaks = c(0.6, 0.7, 0.8, 0.9), na.value = "salmon") +
+  geom_point(data = stats_optima_cod %>% filter(optimum == "Optimum"),
+             aes(x = Btrigger/1000, y = Ftrgt, 
+                 shape = type2), 
+             stroke = 0.7, size = 5, colour = "black") +
+  geom_point(data = stats_optima_cod %>% filter(optimum == "Comparison"),
+             aes(x = Btrigger/1000, y = Ftrgt, 
+                 shape = type2), 
+             stroke = 0.7, size = 5, colour = "blue", show.legend = FALSE) +
+  scale_shape_manual("Optimum",
+                     values = c("Full MSE" = 3, 
+                                "Shortcut MSE" = 4)) +
+  labs(y = expression(F[target]), 
+       x = expression(B[trigger]~"(1000t)")) +
+  facet_grid(stock ~ type) + 
+  scale_x_continuous(breaks = seq(120, 210, by = 20)) +
+  coord_cartesian(expand = FALSE) +
+  theme_bw(base_size = 8) +
+  theme(strip.text = element_text(size = 8),
+        strip.text.y = element_text(angle = 90),
+        axis.title.x = element_blank(),
+        legend.position = "none")
+p_cod
+
+### saithe
+stats_full_saithe <- read.csv("output/shortcut/other_stocks/saithe_full_stats.csv")
+stats_full_saithe <- stats_full_saithe %>%
+  filter(OM == "base" & HCR == "A" & TACconstr == FALSE & BB == FALSE) %>%
+  ### remove cells outside standard grid
+  filter(!Ftrgt %in% c(0.315, 0.385, 0.536)) %>%
+  filter(Ftrgt >= 0.2) %>%
+  select(Ftrgt, Btrigger, catch_long = catch_median_long, risk3_long) %>%
+  mutate(type = "full", stock = "Saithe")
+
+stats_short_saithe <- read.csv("output/shortcut/other_stocks/saithe_shortcut_stats.csv")
+stats_short_saithe <- stats_short_saithe %>%
+  filter(OM == "MP_saithe" & HCR == "A" & TACconstr == FALSE & BB == FALSE) %>%
+  select(Ftrgt, Btrigger, catch_long = catch_median_long, risk3_long) %>%
+  mutate(type = "shortcut", stock = "Saithe")
+### sd = 0.04, rho=-0.12
+
+stats_combined_saithe <- bind_rows(stats_full_saithe, stats_short_saithe) %>%
+  group_by(stock, type) %>%
+  mutate(catch_rel = ifelse(risk3_long <= 0.05, catch_long, NA)) %>%
+  mutate(catch_rel = catch_rel/max(catch_rel, na.rm = TRUE)) %>%
+  mutate(catch_col = ifelse(risk3_long <= 0.05, catch_rel, NA)) %>%
+  mutate(type = factor(type, levels = c("full", "shortcut"),
+                       labels = c("Full MSE", "Shortcut MSE")))
+### catch optimum
+stats_optima_saithe <- stats_combined_saithe %>%
+  filter(risk3_long <= 0.05) %>%
+  filter(catch_rel == max(catch_rel)) %>%
+  ungroup() %>%
+  select(stock, Ftrgt, Btrigger, type) %>%
+  mutate(type2 = type)
+stats_optima_saithe <- bind_rows(stats_optima_saithe,
+                                 stats_optima_saithe %>%
+                                   mutate(type = rev(type))) %>%
+  mutate(optimum = ifelse(type == type2, "Optimum", "Comparison"))
+
+p_saithe <- stats_combined_saithe %>%
+  ggplot(aes(x = Btrigger/1000, y = Ftrgt)) +
+  geom_tile(aes(fill = catch_col), alpha = 0.8) +
+  scale_fill_gradientn(paste0("Catch\n(relative)"),
+                       colours = hcl.colors(10),
+                       values = c(0, 0.4, 0.6, 0.8, 0.85, 0.9, 0.94, 0.96, 0.98,
+                                  1), 
+                       breaks = c(0.6, 0.7, 0.8, 0.9, 1), na.value = "salmon") +
+  geom_point(data = stats_optima_saithe %>% filter(optimum == "Optimum"),
+             aes(x = Btrigger/1000, y = Ftrgt, 
+                 shape = type2), 
+             stroke = 0.7, size = 5, colour = "black") +
+  geom_point(data = stats_optima_saithe %>% filter(optimum == "Comparison"),
+             aes(x = Btrigger/1000, y = Ftrgt, 
+                 shape = type2), 
+             stroke = 0.7, size = 5, colour = "blue", show.legend = FALSE) +
+  scale_shape_manual("Optimum",
+                     values = c("Full MSE" = 3, 
+                                "Shortcut MSE" = 4)) +
+  labs(y = expression(F[target]), 
+       x = expression(B[trigger]~"(1000t)")) +
+  facet_grid(stock ~ type) + 
+  scale_x_continuous(breaks = seq(140, 270, by = 20)) +
+  coord_cartesian(expand = FALSE) +
+  theme_bw(base_size = 8) +
+  theme(strip.text = element_text(size = 8),
+        strip.text.y = element_text(angle = 90),
+        strip.text.x.top = element_blank(),
+        axis.title.x = element_blank(),
+        legend.position = "none")
+p_saithe
+
+### whiting
+stats_full_whiting <- read.csv("output/shortcut/other_stocks/whiting_full_stats.csv")
+stats_full_whiting <- stats_full_whiting %>%
+  filter(OM == 1 & HCR == "A" & TACconstr == FALSE & BB == FALSE) %>%
+  ### remove cells outside standard grid
+  filter(!Ftrgt %in% c(0.108, 0.126, 0.132, 0.135, 0.144, 0.154, 0.158, 
+                       0.165, 0.172, 0.176)) %>%
+  filter(Ftrgt >= 0.05) %>%
+  select(Ftrgt, Btrigger, catch_long = catch_median_long, risk3_long) %>%
+  mutate(type = "full", stock = "Whiting")
+
+stats_short_whiting <- read.csv("output/shortcut/other_stocks/whiting_shortcut_stats.csv")
+stats_short_whiting <- stats_short_whiting %>%
+  filter(OM == "MP_whiting" & HCR == "A" & TACconstr == FALSE & BB == FALSE) %>%
+  select(Ftrgt, Btrigger, catch_long = catch_median_long, risk3_long) %>%
+  mutate(type = "shortcut", stock = "Whiting")
+### sd = 0.17, rho=0.47
+
+stats_combined_whiting <- bind_rows(stats_full_whiting, stats_short_whiting) %>%
+  group_by(stock, type) %>%
+  mutate(catch_rel = ifelse(risk3_long <= 0.05, catch_long, NA)) %>%
+  mutate(catch_rel = catch_rel/max(catch_rel, na.rm = TRUE)) %>%
+  mutate(catch_col = ifelse(risk3_long <= 0.05, catch_rel, NA)) %>%
+  mutate(type = factor(type, levels = c("full", "shortcut"),
+                       labels = c("Full MSE", "Shortcut MSE")))
+### catch optimum
+stats_optima_whiting <- stats_combined_whiting %>%
+  filter(risk3_long <= 0.05) %>%
+  filter(catch_rel == max(catch_rel)) %>%
+  ungroup() %>%
+  select(stock, Ftrgt, Btrigger, type) %>%
+  mutate(type2 = type)
+stats_optima_whiting <- bind_rows(stats_optima_whiting,
+                                  stats_optima_whiting %>%
+                                    mutate(type = rev(type))) %>%
+  mutate(optimum = ifelse(type == type2, "Optimum", "Comparison"))
+
+p_whiting <- stats_combined_whiting %>%
+  ggplot(aes(x = Btrigger/1000, y = Ftrgt)) +
+  geom_tile(aes(fill = catch_col), alpha = 0.8) +
+  scale_fill_gradientn(paste0("Catch\n(relative)"),
+                       colours = hcl.colors(10),
+                       values = c(0, 0.4, 0.6, 0.8, 0.85, 0.9, 0.94, 0.96, 0.98,
+                                  1), 
+                       breaks = seq(0.5, 1, 0.1), na.value = "salmon") +
+  geom_point(data = stats_optima_whiting %>% filter(optimum == "Optimum"),
+             aes(x = Btrigger/1000, y = Ftrgt, 
+                 shape = type2), 
+             stroke = 0.7, size = 5, colour = "black") +
+  geom_point(data = stats_optima_whiting %>% filter(optimum == "Comparison"),
+             aes(x = Btrigger/1000, y = Ftrgt, 
+                 shape = type2), 
+             stroke = 0.7, size = 5, colour = "blue", show.legend = FALSE) +
+  scale_shape_manual("Optimum",
+                     values = c("Full MSE" = 3, 
+                                "Shortcut MSE" = 4)) +
+  labs(y = expression(F[target]), 
+       x = expression(B[trigger]~"(1000t)")) +
+  facet_grid(stock ~ type) + 
+  scale_x_continuous(breaks = seq(120, 260, by = 20)) +
+  coord_cartesian(expand = FALSE) +
+  theme_bw(base_size = 8) +
+  theme(strip.text = element_text(size = 8),
+        strip.text.y = element_text(angle = 90),
+        strip.text.x.top = element_blank())
+p_whiting
+
+### combine 3 stocks
+p_all <- p_cod + 
+  theme(legend.position = "none", axis.title.y = element_blank()) + 
+  p_saithe + 
+  p_whiting + theme(axis.title.y = element_blank()) + 
+  plot_layout(ncol = 1, guides = "collect")
+p_all
+ggsave(filename = "output/shortcut/plots/Figure_gadoids_full_vs_shortcut_grid.png", 
+       width = 17, height = 15, units = "cm", dpi = 600)
+ggsave(filename = "output/shortcut/plots/Figure_gadoids_full_vs_shortcut_grid.pdf", 
+       width = 17, height = 15, units = "cm")
+
+### summary of optima
+bind_rows(stats_optima[1:2, ],
+          stats_optima_saithe[1:2, ],
+          stats_optima_whiting[1:2, ])
+
+### same plot without transparency
+### note: overwrite original plot objects, even when using different names...
+p_all[[1]]$layers[[1]]$aes_params$alpha <- 1
+p_all[[2]]$layers[[1]]$aes_params$alpha <- 1
+p_all[[3]]$layers[[1]]$aes_params$alpha <- 1
+p_all
+ggsave(filename = "output/shortcut/plots/Figure_gadoids_full_vs_shortcut_grid_notransp.png", 
+       width = 17, height = 15, units = "cm", dpi = 600)
+ggsave(filename = "output/shortcut/plots/Figure_gadoids_full_vs_shortcut_grid_notransp.pdf", 
+       width = 17, height = 15, units = "cm")
+
+### ------------------------------------------------------------------------ ###
+### grid plots for other stocks - herring ####
+### ------------------------------------------------------------------------ ###
+### North Sea gadoids from ICES WKMSEHerring
+
+stats_herring <- read.csv("output/shortcut/other_stocks/herring.csv")
+unique(stats_herring$om)
+
+stats_herring_combined <- stats_herring %>% 
+  filter(om %in% c("base", "M2", "M3")) %>%
+  select(OM = om,
+         Ftrgt = Ftarget, Btrigger, 
+         risk_full = risk3_long_sam, 
+         risk_shortcut = risk3_long_shortcut,
+         catch_shortcut = C_long_shortcut, 
+         catch_full = C_long_sam,
+         samcomputed = observed_sam) %>%
+  pivot_longer(cols = c(-1, -2, -3, -8),
+               names_to = c(".value", "type"),
+               names_sep = "_") %>%
+  filter(!is.na(risk) & !is.na(catch)) %>%
+  group_by(OM, type) %>%
+  mutate(catch_col = catch) %>%
+  mutate(catch_col = ifelse(risk <= 0.05, catch, NA)) %>%
+  mutate(catch_col = catch_col/max(catch_col, na.rm = TRUE)) %>%
+  mutate(type = factor(type, levels = c("full", "shortcut"),
+                       labels = c("Full MSE", "Shortcut MSE"))) %>%
+  mutate(OM = factor(OM, levels = c("base", "M2", "M3"),
+                     labels = c("Baseline", "M2", "M3")))
+### catch optimum
+stats_optima_herring <- stats_herring_combined %>%
+  filter(risk <= 0.05) %>%
+  filter(catch_col == max(catch_col)) %>%
+  ungroup() %>%
+  select(OM, Ftrgt, Btrigger, type) %>%
+  mutate(type2 = type) %>%
+  arrange(OM, type, type2)
+stats_optima_herring <- bind_rows(stats_optima_herring,
+                                  stats_optima_herring %>%
+                                    mutate(type = rev(type))) %>%
+  mutate(optimum = ifelse(type == type2, "Optimum", "Comparison"))
+
+p_herring <- stats_herring_combined %>%
+  ggplot(aes(x = Btrigger/1e+6, y = Ftrgt)) +
+  geom_tile(aes(fill = catch_col), alpha = 0.8) +
+  scale_fill_gradientn(paste0("Relative catch"),
+                       colours = hcl.colors(10),
+                       values = c(0, 0.4, 0.6, 0.8, 0.85, 0.9, 0.95, 1), 
+                       breaks = c(0.9, 0.95, 1), 
+                       na.value = "salmon",
+                       guide = guide_colorbar(barheight = unit(3, "lines"))) +
+  geom_point(data = stats_optima_herring %>% filter(optimum == "Optimum"),
+             aes(x = Btrigger/1e+6, y = Ftrgt,
+                 shape = type2),
+             stroke = 0.7, size = 5, colour = "black") +
+  geom_point(data = stats_optima_herring %>% filter(optimum == "Comparison"),
+             aes(x = Btrigger/1e+6, y = Ftrgt,
+                 shape = type2),
+             stroke = 0.7, size = 5, colour = "blue", show.legend = FALSE) +
+  scale_shape_manual("Optimum",
+                     values = c("Full MSE" = 3,
+                                "Shortcut MSE" = 4)) +
+  labs(y = expression(F[target]), 
+       x = expression(B[trigger]~"(million t)")) +
+  facet_grid(OM ~ type) + 
+  scale_x_continuous(breaks = seq(0.8, 1.6, by = 0.2)) +
+  coord_cartesian(expand = FALSE) +
+  theme_bw(base_size = 8) +
+  theme(strip.text = element_text(size = 8),
+        strip.text.y = element_text(angle = 90),
+        #strip.text.x.top = element_blank(),
+        #axis.title.x = element_blank(),
+  )
+p_herring
+ggsave(filename = "output/shortcut/plots/Figure_herring_full_vs_shortcut_grid.png", 
+       width = 17, height = 12, units = "cm", dpi = 600)
+ggsave(filename = "output/shortcut/plots/Figure_herring_full_vs_shortcut_grid.pdf", 
+       width = 17, height = 12, units = "cm")
+
+### same plot without transparency
+### note: overwrite original plot objects, even when using different names...
+p_herring$layers[[1]]$aes_params$alpha <- 1
+p_herring
+ggsave(filename = "output/shortcut/plots/Figure_herring_full_vs_shortcut_grid_notransp.png", 
+       width = 17, height = 12, units = "cm", dpi = 600)
+ggsave(filename = "output/shortcut/plots/Figure_herring_full_vs_shortcut_grid_notransp.pdf", 
+       width = 17, height = 12, units = "cm")
